@@ -1,33 +1,46 @@
-// spec: spec/saucedemo.plan.md
-// seed: tests/seed.spec.ts
-import { test, expect } from '@playwright/test';
-import { addProduct, openCart, signIn } from '../helpers';
 
-test.describe('Cart and checkout', () => {
-  test('Cart reflects selected products and removals', async ({ page }) => {
+import { test, expect } from '@playwright/test';
+import { signIn, addProduct } from '../helpers';
+import { CartPage } from '../pages/CartPage';
+
+test.describe('Shopping cart', () => {
+  test('Add multiple products and remove one from cart', async ({ page }) => {
+    const cartPage = new CartPage(page);
+
     await signIn(page);
 
-    // 1. Add multiple different products, open the cart, and inspect each row.
     const names = ['Sauce Labs Backpack', 'Sauce Labs Bike Light'];
+
+    // Add products
     for (const name of names) {
       await addProduct(page, name);
     }
-    await openCart(page);
-    await expect(page.locator('.cart_item')).toHaveCount(names.length);
+
+    // Open cart
+    await cartPage.open();
+
+    await expect(cartPage.cartItems).toHaveCount(names.length);
+
+    // Verify each cart item
     for (const name of names) {
-      const row = page.locator('.cart_item').filter({ hasText: name });
+      const row = cartPage.item(name);
+
       await expect(row).toHaveCount(1);
       await expect(row.locator('.cart_quantity')).toHaveText('1');
-      await expect(row.locator('.inventory_item_price')).toHaveText(/^\$\d+\.\d{2}$/);
-      await expect(row.getByRole('button', { name: 'Remove' })).toBeVisible();
+      await expect(row.locator('.inventory_item_price'))
+        .toHaveText(/^\$\d+\.\d{2}$/);
+      await expect(row.getByRole('button', { name: 'Remove' }))
+        .toBeVisible();
     }
-    await expect(page.locator('.shopping_cart_badge')).toHaveText('2');
 
-    // 2. Remove one item from the cart.
-    await page.locator('.cart_item').filter({ hasText: names[0] }).getByRole('button', { name: 'Remove' }).click();
-    await expect(page.locator('.cart_item')).toHaveCount(1);
+    await expect(cartPage.cartBadge).toHaveText('2');
+
+    // Remove Backpack
+    await cartPage.removeProduct(names[0]);
+
+    await expect(cartPage.cartItems).toHaveCount(1);
     await expect(page.getByText(names[1], { exact: true })).toBeVisible();
     await expect(page.getByText(names[0], { exact: true })).toHaveCount(0);
-    await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
+    await expect(cartPage.cartBadge).toHaveText('1');
   });
 });

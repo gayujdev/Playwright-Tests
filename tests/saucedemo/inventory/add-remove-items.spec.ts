@@ -1,29 +1,51 @@
-// spec: spec/saucedemo.plan.md
-// seed: tests/seed.spec.ts
+
 import { test, expect } from '@playwright/test';
-import { addProduct, signIn } from '../helpers';
+import { signIn } from '../helpers';
+import { InventoryPage } from '../pages/InventoryPage';
 
 test.describe('Inventory and product browsing', () => {
   test('Add and remove products from inventory and details', async ({ page }) => {
+    const inventoryPage = new InventoryPage(page);
+
     await signIn(page);
 
-    // 1. Add one product from inventory and another from a product detail page.
-    await addProduct(page, 'Sauce Labs Backpack');
-    const backpack = page.locator('.inventory_item').filter({ hasText: 'Sauce Labs Backpack' });
-    await expect(backpack.getByRole('button', { name: 'Remove' })).toBeVisible();
-    await page.getByRole('button', { name: 'View details for Sauce Labs Bike Light' }).last().click();
-    await expect(page).toHaveURL(/\/inventory-item\.html\?id=\d+$/);
-    await expect(page.getByRole('button', { name: 'Back to products' })).toBeVisible();
-    await page.locator('[data-test="add-to-cart"]').click();
-    await expect(page.getByRole('button', { name: 'Remove' })).toBeVisible();
-    await expect(page.locator('.shopping_cart_badge')).toHaveText('2');
+    // Add backpack from inventory
+    await inventoryPage.addProduct('Sauce Labs Backpack');
 
-    // 2. Remove one item from the inventory and the other from its detail page.
-    await page.getByRole('button', { name: 'Remove' }).click();
-    await expect(page.locator('.shopping_cart_badge')).toHaveText('1');
-    await page.getByRole('button', { name: 'Back to products' }).click();
-    await backpack.getByRole('button', { name: 'Remove' }).click();
-    await expect(page.locator('.shopping_cart_badge')).toHaveCount(0);
-    await expect(backpack.getByRole('button', { name: 'Add to cart' })).toBeVisible();
+    await expect(
+      inventoryPage.productCard('Sauce Labs Backpack')
+        .getByRole('button', { name: 'Remove' })
+    ).toBeVisible();
+
+    // Open Bike Light details
+    await inventoryPage.openProductDetails('Sauce Labs Bike Light');
+
+    await expect(page).toHaveURL(/\/inventory-item\.html\?id=\d+$/);
+
+    // Add Bike Light from details
+    await inventoryPage.addProductFromDetails();
+
+    await expect(
+      page.getByRole('button', { name: 'Remove' })
+    ).toBeVisible();
+
+    await expect(inventoryPage.cartBadge).toHaveText('2');
+
+    // Remove Bike Light from details
+    await inventoryPage.removeProductFromDetails();
+
+    await expect(inventoryPage.cartBadge).toHaveText('1');
+
+    // Return to inventory and remove Backpack
+    await inventoryPage.backToProducts();
+
+    await inventoryPage.removeProduct('Sauce Labs Backpack');
+
+    await expect(inventoryPage.cartBadge).toHaveCount(0);
+
+    await expect(
+      inventoryPage.productCard('Sauce Labs Backpack')
+        .getByRole('button', { name: 'Add to cart' })
+    ).toBeVisible();
   });
 });
