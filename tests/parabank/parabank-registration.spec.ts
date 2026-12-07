@@ -30,7 +30,7 @@ test('password confirmation mismatch is rejected', async ({ page }) => {
   await page.locator('input[id="repeatedPassword"]').fill('Password456!');
   await page.getByRole('button', { name: 'Register' }).click();
 
-  await expect(page.locator('.error')).toContainText(/password|match|confirm/i);
+  await expect(page.getByText('Passwords did not match.', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/register\.htm/);
   await expect(page.getByText(/Welcome .*!/)).toHaveCount(0);
 });
