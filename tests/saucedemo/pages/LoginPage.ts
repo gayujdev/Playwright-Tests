@@ -1,18 +1,19 @@
 
 import { type Page, type Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class LoginPage {
-  readonly page: Page;
+export class LoginPage extends BasePage {
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly loginButton: Locator;
 
   constructor(page: Page) {
-    this.page = page;
-    this.usernameInput = page.getByRole('textbox', { name: 'Username' });
-    this.passwordInput = page.getByRole('textbox', { name: 'Password' });
-    this.loginButton = page.getByRole('button', { name: 'Login' });
-  }
+  super(page);
+
+  this.usernameInput = page.getByRole('textbox', { name: 'Username' });
+  this.passwordInput = page.getByRole('textbox', { name: 'Password' });
+  this.loginButton = page.getByRole('button', { name: 'Login' });
+}
 
   async navigate() {
     await this.page.goto('https://www.saucedemo.com');

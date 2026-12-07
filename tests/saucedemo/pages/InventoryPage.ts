@@ -1,12 +1,12 @@
 
 import { type Page, type Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class InventoryPage {
-  readonly page: Page;
+export class InventoryPage extends BasePage {
   readonly cartBadge: Locator;
 
-  constructor(page: Page) {
-    this.page = page;
+   constructor(page: Page) {
+    super(page);
     this.cartBadge = page.locator('.shopping_cart_badge');
   }
 

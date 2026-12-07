@@ -1,8 +1,8 @@
 
 import { type Page, type Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
 
-export class CheckoutPage {
-  readonly page: Page;
+export class CheckoutPage extends BasePage {
   readonly firstNameInput: Locator;
   readonly lastNameInput: Locator;
   readonly postalCodeInput: Locator;
@@ -11,7 +11,7 @@ export class CheckoutPage {
   readonly backHomeButton: Locator;
 
   constructor(page: Page) {
-    this.page = page;
+    super(page);
 
     this.firstNameInput = page.getByPlaceholder('First Name');
     this.lastNameInput = page.getByPlaceholder('Last Name');
